@@ -350,6 +350,7 @@
       const result = await post('/settings/password', new URLSearchParams(new FormData(passwordForm)));
       busy(button, false);
       if (!result) return;
+      if (result.isValid && !passwordForm.querySelector('[name=currentPassword]')) { location.reload(); return; }   // first password (Discord account): show the full form
       if (result.isValid) { passwordForm.reset(); output.textContent = 'Changed. Other devices were signed out.'; output.style.color = 'var(--lime)'; }
       else { output.textContent = errors(result); output.style.color = 'var(--loss)'; }
     });

@@ -102,6 +102,7 @@ cards, and **Ledger**, calm and editorial with hairlines instead of cards and th
   from a dacpac, applied again on every update), the **WebApi** and the **Website**.
 - **Accounts for the house**: everyone sees only their own portfolio; the first account (protected by a setup key) is
   the admin. Sign-ups can be closed.
+- **Sign in with Discord**: link it to your account in Settings (the password keeps working), or sign up with it.
 - **Phone and computer**: the same pages, a dock on the phone and a top bar on the computer; adds to the Home Screen
   like an app. One dark look: lime on ink-green, Bricolage Grotesque, Geist and Geist Mono.
 - **Demo mode**: a year of a believable sample portfolio in memory, no SQL Server or Trading 212 needed — to try it, or
@@ -173,6 +174,7 @@ the first account with the setup key (it becomes the admin) and you land on **Sy
 | `OBOL_CURRENCY` | `EUR` | The account currency for CSV-only accounts (once connected, Trading 212's is used). |
 | `OBOL_SYNC_MINUTES` | `30` | Minutes between automatic syncs (`0` = only when you tap Sync now). |
 | `OBOL_ALLOW_REGISTRATION` | `true` | `false` once everyone has an account. |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | — | Turn on **Sign in with Discord** (see below). |
 | `TIME_ZONE` | `Europe/Lisbon` | Days start at midnight here. |
 | `OBOL_PORT` | `5095` | Host port of the website. |
 | `SQL_PORT` | `1436` | Host port for SSMS / Azure Data Studio (`<nas-ip>,1436`, user `sa`). |
@@ -211,6 +213,22 @@ what's new. The API covers **Invest** and **Stocks ISA** accounts (not CFD).
 **CSV export:** in Trading 212 open **History › Export history**, pick the dates (up to a year per file) and what to
 include, and drop the file on **Sync › Import a CSV export**. Older and newer export layouts are both read (the columns
 are found by their names). Stock splits and other corporate actions in the file are counted, not applied.
+
+## Sign in with Discord
+
+Optional:
+
+1. At [discord.com/developers/applications](https://discord.com/developers/applications) make an application (one is
+   enough for all your apps). In **OAuth2**, copy the **Client ID**, **Reset Secret** and copy the **Client Secret**,
+   and under **Redirects** add `https://<where you open Obol>/signin-discord` (one per address).
+2. Put them in `.env` as `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET`, and update Obol.
+3. Already have an account? Sign in with your password, open **Settings → Discord → Link Discord**. From then on
+   **Sign in with Discord** opens that same account, with everything in it.
+4. Someone new presses **Sign in with Discord** (or **Sign up with Discord**), picks a user name, and has an account
+   with no password. They can add one in Settings; until then Discord can't be unlinked, so nobody gets locked out.
+
+Obol only asks Discord who you are (the `identify` scope). New accounts through Discord follow `OBOL_ALLOW_REGISTRATION`:
+with it off, a Discord account that isn't linked can't sign in and doesn't create one.
 
 ## How the numbers work
 

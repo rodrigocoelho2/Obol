@@ -147,6 +147,13 @@ public sealed class ScreenModel(ObolClient apiClient) : WebsiteBaseModel(apiClie
     public async Task<SettingsPageModel> SettingsAsync(SettingsPageModel page, string userId)
     {
         page.UserId = userId;
+        if ((await CallAsync(() => ApiClient.UserGetAsync(userId))).Data is { } me)
+        {
+            page.HasPassword = me.HasPassword;
+            page.DiscordLinked = me.DiscordLinked;
+            page.DiscordName = me.DiscordName;
+        }
+
         if (page.IsAdmin)
         {
             var users = await CallAsync(() => ApiClient.UserListAsync());

@@ -48,7 +48,7 @@ internal static class ObolAuthentication
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<LoginThrottle>();
 
-        services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+        var authentication = services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(cookie =>
             {
                 cookie.Cookie.Name = CookieName;
@@ -81,6 +81,10 @@ internal static class ObolAuthentication
                 };
                 cookie.Events.OnValidatePrincipal = ValidateAsync;
             });
+        if (options.DiscordEnabled)
+        {
+            authentication.AddObolDiscord(options);
+        }
 
         services.AddAuthorization();
         return services;

@@ -34,16 +34,76 @@
             </div>
         </section>
         <section class="card">
-            <div class="card-head"><h2>Password</h2><span class="aside">other devices are signed out</span></div>
+            <div class="card-head"><h2>@(Model.HasPassword ? "Password" : "Set a password")</h2><span class="aside">other devices are signed out</span></div>
+            @if (!Model.HasPassword)
+            {
+                <p class="hint" style="margin-top: 8px">You signed up with Discord. Add a password to sign in with your user name too.</p>
+            }
             <form class="form-grid" style="margin-top: 14px" data-password-form>
-                <label class="field">Current password<input class="input" name="currentPassword" type="password" autocomplete="current-password" required /></label>
+                @if (Model.HasPassword)
+                {
+                    <label class="field">Current password<input class="input" name="currentPassword" type="password" autocomplete="current-password" required /></label>
+                }
                 <label class="field">New password<input class="input" name="newPassword" type="password" autocomplete="new-password" minlength="8" required /></label>
                 <div class="field" style="grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px">
-                    <button class="btn" type="submit">Change password</button>
+                    <button class="btn" type="submit">@(Model.HasPassword ? "Change password" : "Set password")</button>
                     <span class="hint" data-password-result></span>
                 </div>
             </form>
         </section>
+
+        @if (Model.DiscordEnabled)
+        {
+            <section class="card" id="discord">
+                <div class="card-head">
+                    <h2>Discord</h2>
+                    @if (Model.DiscordLinked)
+                    {
+                        <span class="aside">@(Model.DiscordName ?? "linked")</span>
+                    }
+                </div>
+                @switch (Model.DiscordNote)
+                {
+                    case "linked":
+                        <p class="discord-note" role="status">Discord is linked. Next time, use "Sign in with Discord".</p>
+                        break;
+                    case "unlinked":
+                        <p class="discord-note" role="status">Discord is unlinked. Sign in with your password.</p>
+                        break;
+                    case "taken":
+                        <p class="discord-note err" role="alert">That Discord account is already linked to another account here.</p>
+                        break;
+                    case "failed":
+                        <p class="discord-note err" role="alert">Discord didn't finish. Try again.</p>
+                        break;
+                    case "needs-password":
+                        <p class="discord-note err" role="alert">Discord is the only way into this account. Set a password above before unlinking it.</p>
+                        break;
+                }
+                <div class="discord-row">
+                    @if (!Model.DiscordLinked)
+                    {
+                        <p>Link your Discord account to sign in with it instead of your password. Nothing in your portfolio changes.</p>
+                        <form method="post" action="/settings/discord">
+                            @Html.AntiForgeryToken()
+                            <button class="btn discord" type="submit"><span class="discord-mark" aria-hidden="true"></span>Link Discord</button>
+                        </form>
+                    }
+                    else if (Model.HasPassword)
+                    {
+                        <p>"Sign in with Discord" opens this account; your password still works too.</p>
+                        <form method="post" action="/settings/discord/unlink">
+                            @Html.AntiForgeryToken()
+                            <button class="btn ghost small" type="submit">Unlink</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p>Discord is the only way into this account until you set a password above.</p>
+                    }
+                </div>
+            </section>
+        }
 
         @if (Model.IsAdmin)
         {
