@@ -101,7 +101,6 @@ services:
     mem_limit: ${OBOL_WEBAPI_MEMORY:-512m}
     logging: *logging
 
-  # Obol (the app): http://<nas-ip>:5095 — and https://obol.<your-domain> through Nginx Proxy Manager.
   # The numbers behind Insights > Risk (volatility, drawdown, each position's share of the risk and other ways to split
   # the same positions), worked out with skfolio. Stateless; only the WebApi calls it, on the private network.
   risk:
@@ -119,6 +118,7 @@ services:
     mem_limit: ${OBOL_RISK_MEMORY:-512m}
     logging: *logging
 
+  # Obol (the app): http://<nas-ip>:5095 — and https://obol.<your-domain> through Nginx Proxy Manager.
   website:
     build:
       context: .
