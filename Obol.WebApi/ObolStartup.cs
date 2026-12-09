@@ -76,6 +76,7 @@ internal static class ObolStartup
             client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36");
         }).ConfigurePrimaryHttpMessageHandler(static () => new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All, UseCookies = true });
         services.AddHttpClient(LogoService.HttpClientName, static client => client.Timeout = TimeSpan.FromSeconds(15));
+        services.AddHttpClient(RiskClient.HttpClientName, static client => client.Timeout = TimeSpan.FromSeconds(60));
 
         // Infrastructure
         services.AddSingleton(TimeProvider.System);
@@ -114,6 +115,8 @@ internal static class ObolStartup
         services.AddSingleton<IInsightsService, InsightsService>();
         services.AddSingleton<IAiModelClient, AiModelClient>();
         services.AddSingleton<ICoachService, CoachService>();
+        services.AddSingleton<IRiskClient, RiskClient>();
+        services.AddSingleton<IRiskService, RiskService>();
 
         // Prices and logos
         services.AddSingleton<IYahooClient, YahooClient>();

@@ -121,6 +121,11 @@ public sealed class ObolClient(HttpClient httpClient)
     /// <returns>The exposure.</returns>
     public Task<ExposureDTO> InsightsExposureAsync(string userId) => GetAsync<ExposureDTO>($"insights/exposure?userId={Uri.EscapeDataString(userId)}");
 
+    /// <summary>How risky the portfolio has been over the last year, and other ways to split it.</summary>
+    /// <param name="userId">The account.</param>
+    /// <returns>The risk.</returns>
+    public Task<RiskDTO> InsightsRiskAsync(string userId) => GetAsync<RiskDTO>($"insights/risk?userId={Uri.EscapeDataString(userId)}");
+
     /// <summary>What the sales of a year made.</summary>
     /// <param name="userId">The account.</param>
     /// <param name="year">The year (this one when null).</param>

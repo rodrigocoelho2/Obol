@@ -15,6 +15,7 @@ namespace Obol.WebApi.Features.Insights.Controllers;
 /// <summary>The Insights screens: performance, exposure, realized gains, goals and the AI coach.</summary>
 /// <param name="insightsService">The insights service.</param>
 /// <param name="coachService">The AI coach.</param>
+/// <param name="riskService">Insights › Risk (Obol.Risk).</param>
 [Authorize]
 [Route("insights")]
 [ApiController]
@@ -22,7 +23,7 @@ namespace Obol.WebApi.Features.Insights.Controllers;
 [ProducesErrorResponseType(typeof(ApiValidationProblemDetails))]
 [ProducesResponseType((int)HttpStatusCode.NotFound)]
 [ProducesResponseType((int)HttpStatusCode.Unauthorized)]
-internal sealed class InsightsController(IInsightsService insightsService, ICoachService coachService) : InternalControllerBase
+internal sealed class InsightsController(IInsightsService insightsService, ICoachService coachService, IRiskService riskService) : InternalControllerBase
 {
     /// <summary>Money- and time-weighted returns, against MSCI World and the S&amp;P 500.</summary>
     /// <param name="userId">The account.</param>
@@ -59,6 +60,16 @@ internal sealed class InsightsController(IInsightsService insightsService, ICoac
     [ProducesResponseType<GoalsDTO>((int)HttpStatusCode.OK)]
     [SwaggerOperation(Summary = "InsightsGoals", OperationId = "InsightsGoals")]
     public async Task<ActionResult<GoalsDTO>> InsightsGoalsAsync(string userId) => (await insightsService.GoalsAsync(userId)).ToActionResult();
+
+    /// <summary>How risky the portfolio has been over the last year, each position's share of it and other ways to split it.</summary>
+    /// <param name="userId">The account.</param>
+    /// <param name="cancellationToken">Cancellation.</param>
+    /// <returns>The risk.</returns>
+    [HttpGet("risk")]
+    [ProducesResponseType<RiskDTO>((int)HttpStatusCode.OK)]
+    [SwaggerOperation(Summary = "InsightsRisk", OperationId = "InsightsRisk")]
+    public async Task<ActionResult<RiskDTO>> InsightsRiskAsync(string userId, CancellationToken cancellationToken) =>
+        (await riskService.RiskAsync(userId, cancellationToken)).ToActionResult();
 
     /// <summary>The AI coach: set up or not, running, and the last review.</summary>
     /// <param name="userId">The account.</param>

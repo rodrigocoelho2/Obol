@@ -67,6 +67,11 @@ cards, and **Ledger**, calm and editorial with hairlines instead of cards and th
 - **Exposure**: how much is in each **currency** and what the exchange rate added or took since you bought (and what a
   5 % stronger euro would do), **sectors**, **countries**, and **concentration** (biggest position, top 5, effective
   number of positions).
+- **Risk**: how bumpy the last year was for the positions you hold today — **volatility**, the **worst fall**,
+  **Sharpe** and the average of the worst 5 % of days (**CVaR**) — each position's **weight against its share of the
+  risk** (a 12 % position can bring a quarter of the swings), and what **equal weight**, **min CVaR** and **risk parity
+  (HRP)** would have done with the same positions over the same days. Worked out by **Obol.Risk**, a small
+  [skfolio](https://skfolio.org) service in its own container; read-only, not financial advice.
 - **Realized**: what every sale made, at average cost as Trading 212 counts it, by year and by position, with the hit
   rate.
 - **Goals**: where the portfolio could be in N years adding Y a month, in careful, steady and strong scenarios, and when
@@ -156,9 +161,10 @@ docker network create nas-net # once, if it doesn't exist yet
 docker compose up -d --build
 ```
 
-Four containers start: **obol-sql** (SQL Server 2022 Express), **obol-db-deploy** (publishes the database project —
+Five containers start: **obol-sql** (SQL Server 2022 Express), **obol-db-deploy** (publishes the database project —
 creates the `Obol` database the first time, applies schema changes on later deploys — and exits), **obol-webapi**
-(the engine; no port, only the website reaches it) and **obol-website** (the app). Open `http://<nas-ip>:5095`, create
+(the engine; no port, only the website reaches it), **obol-risk** (the skfolio service behind Insights › Risk; no
+port, only the WebApi reaches it) and **obol-website** (the app). Open `http://<nas-ip>:5095`, create
 the first account with the setup key (it becomes the admin) and you land on **Sync**.
 
 > The stack is called `obol` whatever the folder is called, so its volumes are always `obol_sql` and `obol_keys`.

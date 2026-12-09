@@ -1,0 +1,90 @@
+@model RiskPageModel
+@{
+    Layout = "_App";
+    ViewData["Title"] = "Risk";
+    var data = Model.Data!;
+    var current = data.Current;
+    var mostRisk = data.Contributions.Count > 0 ? data.Contributions.Max(static c => Math.Max(c.Risk, c.Weight)) : 0m;
+    string Scale(decimal share) => Fmt.Iso1(mostRisk > 0 ? Math.Clamp(share / mostRisk, 0m, 1m) * 100m : 0m) + "%";
+}
+
+<partial name="_Tabs" model="Model" />
+
+@if (!data.Available || current is null)
+{
+    <section class="card empty minted">
+        @Icons.Rings()
+        <div class="pad" style="display: flex; flex-direction: column; gap: 12px">
+            <span class="ico-chip">@Icons.Get("holdings")</span>
+            <h2>No risk numbers yet</h2>
+            <p>@(data.Message ?? "Risk needs about three months of daily prices for the positions you hold.")</p>
+        </div>
+    </section>
+}
+else
+{
+    <div class="bento">
+        <section class="card minted wide" aria-labelledby="risk-now">
+            @Icons.Rings()
+            <div class="pad">
+                <div class="card-head">
+                    <h2 id="risk-now">Over the last year</h2>
+                    <span class="aside">@(data.From is { } firstDay && data.To is { } lastDay ? $"{Fmt.ShortDate(firstDay)} – {Fmt.ShortDate(lastDay)} · {data.Days} days" : $"{data.Days} days")</span>
+                </div>
+                <div class="risk-tiles">
+                    <div><small>Volatility</small><b>@Fmt.Pct(current.Volatility, 1)</b><span class="muted">how much it swings in a year</span></div>
+                    <div><small>Worst fall</small><b class="down">@Fmt.Pct(current.MaxDrawdown, 1)</b><span class="muted">from a peak to the bottom after it</span></div>
+                    <div><small>Sharpe</small><b>@(current.Sharpe is { } sharpe ? Fmt.Number(sharpe, 2) : "—")</b><span class="muted">return for each unit of swing</span></div>
+                    <div><small>Bad day (CVaR 95%)</small><b class="down">@Fmt.Pct(current.Cvar95, 1)</b><span class="muted">average of the worst 5% of days</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card side" aria-labelledby="risk-share">
+            <div class="pad">
+                <div class="card-head"><h2 id="risk-share">Weight vs share of risk</h2><span class="aside">thin = weight · thick = risk</span></div>
+                <div class="risk-rows">
+                    @foreach (var c in data.Contributions)
+                    {
+                        var heavy = c.Risk > c.Weight * 1.5m && c.Risk - c.Weight > 0.03m;
+                        <div class="risk-row">
+                            <div class="risk-top">
+                                <span class="ellipsis" title="@c.Name"><b class="mono">@c.Symbol</b> <span class="muted">@c.Name</span></span>
+                                <span class="@(heavy ? "down" : "muted")">@Fmt.Pct(c.Weight, 0) · @Fmt.Pct(c.Risk, 0)</span>
+                            </div>
+                            <div class="risk-bar thin"><i style="width: @Scale(c.Weight)"></i></div>
+                            <div class="risk-bar"><i style="width: @Scale(c.Risk)"></i></div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+    </div>
+
+    @if (data.Alternatives.Count > 0)
+    {
+        <section class="card" aria-labelledby="risk-alt" style="margin-top: 16px">
+            <div class="pad">
+                <div class="card-head"><h2 id="risk-alt">Other ways to split the same positions</h2><span class="aside">same days, same holdings</span></div>
+                <div class="risk-alt">
+                    <div class="risk-alt-row head"><span>Mix</span><span>Volatility</span><span>Worst fall</span><span>Sharpe</span><span>Biggest weights</span></div>
+                    <div class="risk-alt-row now"><span>Yours today</span><span>@Fmt.Pct(current.Volatility, 1)</span><span class="down">@Fmt.Pct(current.MaxDrawdown, 1)</span><span>@(current.Sharpe is { } s0 ? Fmt.Number(s0, 2) : "—")</span><span class="muted ellipsis">@string.Join(" · ", data.Contributions.OrderByDescending(static c => c.Weight).Take(3).Select(static c => $"{c.Symbol} {Fmt.Pct(c.Weight, 0)}"))</span></div>
+                    @foreach (var alt in data.Alternatives)
+                    {
+                        <div class="risk-alt-row"><span>@alt.Label</span><span>@Fmt.Pct(alt.Measures.Volatility, 1)</span><span class="down">@Fmt.Pct(alt.Measures.MaxDrawdown, 1)</span><span>@(alt.Measures.Sharpe is { } s ? Fmt.Number(s, 2) : "—")</span><span class="muted ellipsis">@string.Join(" · ", alt.Weights.Take(3).Select(static w => $"{w.Symbol} {Fmt.Pct(w.Weight, 0)}"))</span></div>
+                    }
+                </div>
+            </div>
+        </section>
+    }
+
+    <p class="muted" style="font-size: 12px; margin-top: 12px">
+        Worked out by Obol.Risk (skfolio) from the daily prices of the positions you hold today, in @data.Currency, over the last year.
+        The other mixes are fitted on the same days they are measured on, so they look better than they would have in real time.
+        @if (data.Dropped.Count > 0)
+        {
+            <span>Left out for lack of price history: @string.Join(", ", data.Dropped).</span>
+        }
+        Read-only, not financial advice.
+    </p>
+}

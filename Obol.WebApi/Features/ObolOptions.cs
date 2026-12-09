@@ -63,6 +63,9 @@ public sealed class ObolOptions
     /// <summary>Gets or sets the language the coach writes in.</summary>
     public string AiLanguage { get; set; } = "English";
 
+    /// <summary>Gets or sets the address of Obol.Risk, the skfolio service behind Insights › Risk (empty: off).</summary>
+    public string RiskUrl { get; set; } = string.Empty;
+
     /// <summary>Gets or sets the Trading 212 address of real-money accounts.</summary>
     public string Trading212LiveUrl { get; set; } = "https://live.trading212.com/";
 

@@ -200,6 +200,9 @@ public enum InsightsTab
     /// <summary>The projection.</summary>
     Goals,
 
+    /// <summary>Volatility, drawdown and other ways to split the positions (Obol.Risk).</summary>
+    Risk,
+
     /// <summary>The AI coach.</summary>
     Coach,
 }
@@ -222,6 +225,16 @@ public sealed class PerformancePageModel : InsightsPageModel
 
     /// <summary>Gets or sets the range.</summary>
     public ChartRange Range { get; set; } = ChartRange.Year;
+}
+
+/// <summary>Insights › Risk.</summary>
+public sealed class RiskPageModel : InsightsPageModel
+{
+    /// <inheritdoc />
+    public override InsightsTab Tab => InsightsTab.Risk;
+
+    /// <summary>Gets or sets the data.</summary>
+    public RiskDTO? Data { get; set; }
 }
 
 /// <summary>Insights › Exposure.</summary>

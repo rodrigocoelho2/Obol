@@ -91,6 +91,8 @@ services:
       Obol__AiModel: ${OBOL_AI_MODEL:-}
       Obol__AiBaseUrl: ${OBOL_AI_BASE_URL:-}
       Obol__AiLanguage: ${OBOL_AI_LANGUAGE:-English}
+      # Insights > Risk: the skfolio service below (empty = the Risk tab says it's off).
+      Obol__RiskUrl: ${OBOL_RISK_URL:-http://risk:8000/}
       # "true" runs on a sample portfolio in memory, without SQL Server or Trading 212 (to try it out).
       Obol__DemoMode: ${OBOL_DEMO_MODE:-false}
       DOTNET_gcServer: "0"
@@ -100,6 +102,23 @@ services:
     logging: *logging
 
   # Obol (the app): http://<nas-ip>:5095 — and https://obol.<your-domain> through Nginx Proxy Manager.
+  # The numbers behind Insights > Risk (volatility, drawdown, each position's share of the risk and other ways to split
+  # the same positions), worked out with skfolio. Stateless; only the WebApi calls it, on the private network.
+  risk:
+    build:
+      context: ./Obol.Risk
+      dockerfile: Dockerfile
+    image: obol-risk:latest
+    container_name: obol-risk
+    restart: unless-stopped
+    networks:
+      - default
+    environment:
+      TZ: ${TIME_ZONE:-Europe/Lisbon}
+    cpus: ${OBOL_CPUS:-1}
+    mem_limit: ${OBOL_RISK_MEMORY:-512m}
+    logging: *logging
+
   website:
     build:
       context: .

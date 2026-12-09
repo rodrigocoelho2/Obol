@@ -1,0 +1,4 @@
+# Pinned to the versions the tests ran with (skfolio brings numpy, pandas, scikit-learn and cvxpy).
+skfolio==1.15.10
+fastapi==0.166.0
+uvicorn==0.56.0

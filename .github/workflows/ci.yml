@@ -93,7 +93,7 @@ jobs:
           printf 'SQL_SA_PASSWORD=%s\nOBOL_API_KEY=%s\nOBOL_ENCRYPTION_KEY=%s\nOBOL_SETUP_KEY=%s\n' \
             "$SA_PASSWORD" "$OBOL_API_KEY" "$OBOL_ENCRYPTION_KEY" "$OBOL_SETUP_KEY" > .env
           docker network create nas-net
-          docker compose up -d --build --wait website 2>&1 | tee ci-output/1-compose-up.log
+          docker compose up -d --build --wait website risk 2>&1 | tee ci-output/1-compose-up.log
 
       - name: Smoke test
         run: |

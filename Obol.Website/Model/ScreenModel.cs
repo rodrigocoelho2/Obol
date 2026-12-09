@@ -89,6 +89,17 @@ public sealed class ScreenModel(ObolClient apiClient) : WebsiteBaseModel(apiClie
         return await ShellAsync(page, userId, result);
     }
 
+    /// <summary>Fills Insights › Risk.</summary>
+    /// <param name="page">The page.</param>
+    /// <param name="userId">The account.</param>
+    /// <returns>The page.</returns>
+    public async Task<RiskPageModel> RiskAsync(RiskPageModel page, string userId)
+    {
+        var result = await CallAsync(() => ApiClient.InsightsRiskAsync(userId));
+        page.Data = result.Data;
+        return await ShellAsync(page, userId, result);
+    }
+
     /// <summary>Fills Insights › Realized.</summary>
     /// <param name="page">The page.</param>
     /// <param name="userId">The account.</param>

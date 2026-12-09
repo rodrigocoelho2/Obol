@@ -26,6 +26,12 @@ public sealed class InsightController(ObolClient apiClient) : WebsiteBaseControl
     public async Task<IActionResult> Exposure() =>
         Screen("Exposure", await Screens.ExposureAsync(Shell(new ExposurePageModel(), AppSection.Insights), UserId));
 
+    /// <summary>Insights › Risk: volatility, drawdown, each position's share of the risk and other ways to split it.</summary>
+    /// <returns>The view.</returns>
+    [HttpGet("/insights/risk")]
+    public async Task<IActionResult> Risk() =>
+        Screen("Risk", await Screens.RiskAsync(Shell(new RiskPageModel(), AppSection.Insights), UserId));
+
     /// <summary>Insights › Realized: what the sales made, by year.</summary>
     /// <param name="year">The year.</param>
     /// <returns>The view.</returns>
