@@ -78,7 +78,7 @@ cards, and **Ledger**, calm and editorial with hairlines instead of cards and th
   the dividends would reach the income you'd like a month. Sliders, worked out live.
 - **AI coach** (optional): an AI reads your positions, sectors, currencies, income and returns and writes a short
   review — what's working, what to keep an eye on (concentration, repeated bets, dividends at risk, currency) and three
-  things to look at. Bring a **Claude** or **Gemini** key, or run a **local model with Ollama** so nothing leaves your
+  things to look at. Bring a **Claude** key, or run a **local model with Ollama** so nothing leaves your
   network. It never tells you to buy or sell anything.
 
 **Income**
@@ -186,9 +186,10 @@ the first account with the setup key (it becomes the admin) and you land on **Sy
 | `SQL_PORT` | `1436` | Host port for SSMS / Azure Data Studio (`<nas-ip>,1436`, user `sa`). |
 | `SQL_MEMORY_LIMIT_MB` · `SQL_CPUS` · `OBOL_CPUS` | `1024` · `2` · `1` | Keep the stack small on the NAS. |
 | `OBOL_WEBAPI_MEMORY` · `OBOL_WEBSITE_MEMORY` | `512m` · `384m` | Memory caps of the WebApi and the website. |
-| `OBOL_AI_PROVIDER` | — (off) | `anthropic` (Claude), `gemini` (Google AI Studio key) or `openai` (OpenAI, **Ollama**, LM Studio — anything OpenAI-compatible). Empty: the coach explains how to turn it on. |
+| `OBOL_AI_PROVIDER` | — (off) | `anthropic` (Claude), `claude-cli` (my own Claude plan, through the `claude-cli` container) or `openai` (OpenAI, **Ollama**, LM Studio — anything OpenAI-compatible). Empty: the coach explains how to turn it on. |
 | `OBOL_AI_API_KEY` | — | The provider's API key (not needed for a local Ollama). |
-| `OBOL_AI_MODEL` | `claude-haiku-5-5` · `gemini-3.8-flash` · `gpt-4o-mini` | The model, e.g. `claude-sonnet-5-5` or `llama3.1:8b`. |
+| `OBOL_AI_ONLY_FOR` | — | User names (comma separated) that may use the AI. Empty: everyone, or nobody with `claude-cli`, which is one person's plan. |
+| `OBOL_AI_MODEL` | `claude-haiku-5-5` · `sonnet` · `gpt-4o-mini` | The model, e.g. `claude-sonnet-5-5` or `llama3.1:8b`. |
 | `OBOL_AI_BASE_URL` | OpenAI | For `openai`: e.g. `http://192.168.1.10:11434/v1` for Ollama on the NAS. |
 | `OBOL_AI_LANGUAGE` | `English` | The language the coach writes in, e.g. `Portuguese (Portugal)`. |
 | `OBOL_DEMO_MODE` | `false` | `true` runs on a sample portfolio in memory (sign in as `demo` / `obol-demo`; every new account gets it too). |

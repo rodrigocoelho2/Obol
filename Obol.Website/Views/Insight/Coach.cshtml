@@ -16,7 +16,7 @@
             <div class="pad" style="display: flex; flex-direction: column; gap: 12px">
                 <span class="ico-chip">@Icons.Get("sparkle")</span>
                 <h2>Turn on the AI coach</h2>
-                <p>The coach reads your positions, sectors, currencies, income and returns, and writes a short review: what's working, what to watch, three things to look at. Bring a Claude or Gemini key, or run a local model with Ollama so nothing leaves your network. Only numbers and symbols are sent, never your name or account.</p>
+                <p>The coach reads your positions, sectors, currencies, income and returns, and writes a short review: what's working, what to watch, three things to look at. Bring a Claude key, or run a local model with Ollama so nothing leaves your network. Only numbers and symbols are sent, never your name or account.</p>
                 <pre class="code">OBOL_AI_PROVIDER=anthropic
 OBOL_AI_API_KEY=sk-ant-...
 # or: OBOL_AI_PROVIDER=openai and OBOL_AI_BASE_URL=http://&lt;nas-ip&gt;:11434/v1 (Ollama)</pre>
@@ -44,7 +44,7 @@ OBOL_AI_API_KEY=sk-ant-...
                 else
                 {
                     <h2 class="coach-headline">Ask for a review</h2>
-                    <p class="coach-summary">It takes a few seconds with Claude or Gemini, a minute or two with a local model.</p>
+                    <p class="coach-summary">It takes a few seconds with Claude, a minute or two with a local model.</p>
                 }
                 @if (data.Error.Length > 0)
                 {

@@ -85,7 +85,7 @@ services:
       Obol__PriceHistory: ${OBOL_PRICE_HISTORY:-true}
       # Company and fund logos from logo.dev (free key at https://logo.dev). Empty = ticker badges.
       Obol__LogoToken: ${OBOL_LOGO_TOKEN:-}
-      # AI coach (optional): anthropic + API key, gemini + API key, or openai + the address of Ollama / an OpenAI-compatible API.
+      # AI coach (optional): anthropic + API key, claude-cli + its key, or openai + the address of Ollama / an OpenAI-compatible API.
       Obol__AiProvider: ${OBOL_AI_PROVIDER:-}
       Obol__AiApiKey: ${OBOL_AI_API_KEY:-}
       Obol__AiModel: ${OBOL_AI_MODEL:-}

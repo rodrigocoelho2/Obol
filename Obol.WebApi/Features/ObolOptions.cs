@@ -48,7 +48,7 @@ public sealed class ObolOptions
     /// <summary>Gets or sets the password of the "demo" account in demo mode.</summary>
     public string DemoPassword { get; set; } = "obol-demo";
 
-    /// <summary>Gets or sets the AI coach's provider: anthropic, gemini or openai (any OpenAI-compatible API, Ollama included). Empty = off.</summary>
+    /// <summary>Gets or sets the AI coach's provider: anthropic, claude-cli or openai (any OpenAI-compatible API, Ollama included). Empty = off.</summary>
     public string AiProvider { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the provider's API key (not needed for a local Ollama). Never commit a real value.</summary>
