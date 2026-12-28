@@ -273,3 +273,6 @@
   .term .t { max-width: none; }
   .art-donut .s1 { stroke-dasharray: 61 39; } .art-donut .s2 { stroke-dasharray: 32 68; stroke-dashoffset: -62; } .art-donut .s3 { stroke-dasharray: 4 96; stroke-dashoffset: -95; }
 }
+
+/* ---------- Phone edges on the public pages (--edge-top is in the main stylesheet) ---------- */
+@media (max-width: 899px) { .lp-top { padding-top: var(--edge-top); } .au-top { top: var(--edge-top); } }

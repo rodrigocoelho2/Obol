@@ -964,3 +964,20 @@ html[data-theme="ledger"] .chip-live { height: auto; padding: 0; border: 0; back
 .risk-alt-row.head { color: var(--muted); font-size: 12px; }
 .risk-alt-row.now span:first-child { color: var(--lime); font-weight: 600; }
 @media (max-width: 640px) { .risk-alt-row { grid-template-columns: 1.2fr .8fr .8fr .6fr; } .risk-alt-row > span:last-child { display: none; } }
+
+/* ---------- Phone edges: the same in all the apps ----------
+   --edge-top: where the first row starts, 8px under the clock and the Dynamic Island.
+   --edge-bottom: what stays under the tab bar, 12px, or just over the home indicator (20px on an iPhone).
+   --tab-row: the height of the tab bar, without what is under it. */
+:root { --edge-top: calc(env(safe-area-inset-top, 0px) + 8px); --edge-bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 14px)); --tab-row: 66px; }
+/* iOS 26 gives an installed app a screen without the status bar's height while the page is shorter than the screen, and
+   everything fixed to the bottom sits that much too high (WebKit 301108): the page is always as tall as the screen. */
+@media (display-mode: standalone) { html { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); } }
+@media (max-width: 899px) {
+  .page { padding-top: var(--edge-top); }
+  .page, html[data-theme="ledger"] .page { padding-bottom: calc(var(--edge-bottom) + var(--tab-row) + 32px); }
+  .dock { bottom: var(--edge-bottom); height: var(--tab-row); }
+  html[data-theme="ledger"] .dock { bottom: 0; height: calc(var(--tab-row) + var(--edge-bottom)); padding: 0 6px var(--edge-bottom); }
+  html[data-theme="ledger"] .dock a, html[data-theme="ledger"] .dock a[aria-current="page"] { height: var(--tab-row); }
+  .toast { bottom: calc(var(--edge-bottom) + var(--tab-row) + 12px); }
+}
