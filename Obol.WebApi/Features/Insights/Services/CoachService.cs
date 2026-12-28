@@ -5,6 +5,7 @@ using Obol.Library.Services;
 using Obol.WebApi.Extensions.Globalization;
 using Obol.WebApi.Features.Insights.Models.DTOs;
 using Obol.WebApi.Features.Portfolio.Services;
+using Obol.WebApi.Features.Users.Repositories;
 
 namespace Obol.WebApi.Features.Insights.Services;
 
@@ -27,6 +28,7 @@ internal interface ICoachService
 /// up in the options and keeps the last report in memory (one per account). In demo mode without a provider it shows
 /// an example report, so the screen can be seen.
 /// </summary>
+/// <param name="userRepository">Accounts (who may use the AI).</param>
 /// <param name="portfolioService">Overview, holdings and income.</param>
 /// <param name="insightsService">Exposure, performance and realized gains.</param>
 /// <param name="modelClient">The AI provider.</param>
@@ -35,6 +37,7 @@ internal interface ICoachService
 /// <param name="options">The module options.</param>
 /// <param name="logger">Logger.</param>
 internal sealed class CoachService(
+    IUserRepository userRepository,
     IPortfolioService portfolioService,
     IInsightsService insightsService,
     IAiModelClient modelClient,
@@ -59,7 +62,7 @@ internal sealed class CoachService(
             state = new State { Report = Example(timeProvider.GetUtcNow()) };
         }
 
-        return ServiceApiResponse<CoachDTO>.Success(ToDTO(state));
+        return ServiceApiResponse<CoachDTO>.Success(ToDTO(state, await EnabledAsync(id)));
     }
 
     /// <inheritdoc />
@@ -70,7 +73,7 @@ internal sealed class CoachService(
             return await NotFoundAsync(userId);
         }
 
-        if (!modelClient.Enabled)
+        if (!await EnabledAsync(id))
         {
             return await GetAsync(userId);
         }
@@ -85,7 +88,7 @@ internal sealed class CoachService(
             _ = Task.Run(() => RunAsync(id, userId));
         }
 
-        return ServiceApiResponse<CoachDTO>.Success(ToDTO(state));
+        return ServiceApiResponse<CoachDTO>.Success(ToDTO(state, true));
     }
 
     /// <summary>Writes a review now (the background job; awaited by the tests).</summary>
@@ -125,7 +128,7 @@ internal sealed class CoachService(
         }
 
         _states[id] = finished;
-        return ToDTO(finished);
+        return ToDTO(finished, modelClient.Enabled);
     }
 
     /// <summary>The demo's example review (no AI provider involved).</summary>
@@ -157,11 +160,15 @@ internal sealed class CoachService(
         ],
     };
 
-    private CoachDTO ToDTO(State? state) => new()
+    /// <summary>The AI is set up, and this account may use it.</summary>
+    private async Task<bool> EnabledAsync(Guid id) =>
+        modelClient.Enabled && options.Value.AiAllows((await userRepository.GetAsync(id))?.Username);
+
+    private CoachDTO ToDTO(State? state, bool enabled) => new()
     {
-        Enabled = modelClient.Enabled,
+        Enabled = enabled,
         Provider = modelClient.Provider,
-        Model = modelClient.Enabled ? modelClient.Model : string.Empty,
+        Model = enabled ? modelClient.Model : string.Empty,
         Running = state?.Running == true,
         StartedAt = state?.Running == true ? state.StartedAt : null,
         Error = state?.Error ?? string.Empty,

@@ -43,6 +43,12 @@ internal sealed class AiModelClient(IOptions<ObolOptions> options) : IAiModelCli
     /// <summary>Gemini's OpenAI-compatible endpoint (https://ai.google.dev/gemini-api/docs/openai).</summary>
     public const string GeminiBaseUrl = "https://generativelanguage.googleapis.com/v1beta/openai";
 
+    /// <summary>The default model of the Claude Code CLI (the newest Sonnet).</summary>
+    public const string DefaultClaudeCliModel = "sonnet";
+
+    /// <summary>The claude-cli container on the same Docker network: the CLI behind the same chat API.</summary>
+    public const string ClaudeCliBaseUrl = "http://claude-cli:8080/v1";
+
     // Local models on a NAS can take a few minutes for a report.
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(5) };
 
@@ -52,6 +58,7 @@ internal sealed class AiModelClient(IOptions<ObolOptions> options) : IAiModelCli
     public string Provider => (Options.AiProvider ?? string.Empty).Trim().ToLowerInvariant() switch
     {
         "anthropic" or "claude" => "anthropic",
+        "claude-cli" or "claude-code" => "claude-cli",
         "gemini" or "google" => "gemini",
         "openai" or "ollama" or "openai-compatible" => "openai",
         _ => string.Empty,
@@ -60,14 +67,14 @@ internal sealed class AiModelClient(IOptions<ObolOptions> options) : IAiModelCli
     /// <inheritdoc />
     public bool Enabled => Provider switch
     {
-        "anthropic" or "gemini" => !string.IsNullOrWhiteSpace(Options.AiApiKey),
+        "anthropic" or "gemini" or "claude-cli" => !string.IsNullOrWhiteSpace(Options.AiApiKey),
         "openai" => !string.IsNullOrWhiteSpace(Options.AiBaseUrl) || !string.IsNullOrWhiteSpace(Options.AiApiKey),
         _ => false,
     };
 
     /// <inheritdoc />
     public string Model => !string.IsNullOrWhiteSpace(Options.AiModel) ? Options.AiModel.Trim()
-        : Provider switch { "anthropic" => DefaultAnthropicModel, "gemini" => DefaultGeminiModel, _ => DefaultOpenAiModel };
+        : Provider switch { "anthropic" => DefaultAnthropicModel, "gemini" => DefaultGeminiModel, "claude-cli" => DefaultClaudeCliModel, _ => DefaultOpenAiModel };
 
     /// <inheritdoc />
     public Task<string> CompleteAsync(string system, string user, CancellationToken cancellationToken) =>
@@ -99,6 +106,7 @@ internal sealed class AiModelClient(IOptions<ObolOptions> options) : IAiModelCli
         // Gemini speaks the same chat API at its own address.
         var baseUrl = !string.IsNullOrWhiteSpace(Options.AiBaseUrl) ? Options.AiBaseUrl.Trim().TrimEnd('/')
             : Provider == "gemini" ? GeminiBaseUrl
+            : Provider == "claude-cli" ? ClaudeCliBaseUrl
             : "https://api.openai.com/v1";
         using var request = new HttpRequestMessage(HttpMethod.Post, baseUrl + "/chat/completions")
         {

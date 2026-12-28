@@ -52,7 +52,7 @@ OBOL_AI_API_KEY=sk-ant-...
                 }
                 @if (data.Enabled)
                 {
-                    <small class="muted">@data.Provider · @data.Model</small>
+                    <small class="muted">@(data.Provider == "claude-cli" ? "Claude" : data.Provider) · @data.Model</small>
                 }
             </div>
         </section>
