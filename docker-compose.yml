@@ -91,8 +91,6 @@ services:
       Obol__AiModel: ${OBOL_AI_MODEL:-}
       Obol__AiBaseUrl: ${OBOL_AI_BASE_URL:-}
       Obol__AiLanguage: ${OBOL_AI_LANGUAGE:-English}
-      # Who may use the AI (user names, comma separated). Empty: everyone, or nobody with claude-cli.
-      Obol__AiOnlyFor: ${OBOL_AI_ONLY_FOR:-}
       # Insights > Risk: the skfolio service below (empty = the Risk tab says it's off).
       Obol__RiskUrl: ${OBOL_RISK_URL:-http://risk:8000/}
       # "true" runs on a sample portfolio in memory, without SQL Server or Trading 212 (to try it out).

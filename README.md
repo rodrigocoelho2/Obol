@@ -188,7 +188,6 @@ the first account with the setup key (it becomes the admin) and you land on **Sy
 | `OBOL_WEBAPI_MEMORY` · `OBOL_WEBSITE_MEMORY` | `512m` · `384m` | Memory caps of the WebApi and the website. |
 | `OBOL_AI_PROVIDER` | — (off) | `anthropic` (Claude), `claude-cli` (my own Claude plan, through the `claude-cli` container) or `openai` (OpenAI, **Ollama**, LM Studio — anything OpenAI-compatible). Empty: the coach explains how to turn it on. |
 | `OBOL_AI_API_KEY` | — | The provider's API key (not needed for a local Ollama). |
-| `OBOL_AI_ONLY_FOR` | — | User names (comma separated) that may use the AI. Empty: everyone, or nobody with `claude-cli`, which is one person's plan. |
 | `OBOL_AI_MODEL` | `claude-haiku-5-5` · `sonnet` · `gpt-4o-mini` | The model, e.g. `claude-sonnet-5-5` or `llama3.1:8b`. |
 | `OBOL_AI_BASE_URL` | OpenAI | For `openai`: e.g. `http://192.168.1.10:11434/v1` for Ollama on the NAS. |
 | `OBOL_AI_LANGUAGE` | `English` | The language the coach writes in, e.g. `Portuguese (Portugal)`. |
